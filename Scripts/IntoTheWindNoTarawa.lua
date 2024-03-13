@@ -1,22 +1,24 @@
-TDR = NAVYGROUP:New("RoughRider")
+TDR = NAVYGROUP:New("RoughRider") --detect and activate roughrider carrier
 TDR:Activate()
 
-rescuehelo=RESCUEHELO:New(UNIT:FindByName("RoughRider"), "RRD Rescue Helo")
---rescuehelo:SetHomeBase(AIRBASE:FindByName("TiconderogaR"))
-rescuehelo:SetTakeoffAir()
-rescuehelo:SetModex(610)
-rescuehelo:Start()
 
-tanker=RECOVERYTANKER:New(UNIT:FindByName("RoughRider"), "Arco RRD")
-tanker:SetCallsign(CALLSIGN.Tanker.Arco, 1)
---tanker:SetTakeoffAir()
-tanker:SetAltitude(7000)
-tanker:SetSpeed(310)
-tanker:SetRadio(252)
-tanker:SetModex(701)
-tanker:SetTACAN(19, "ARC")
-tanker:SetUnlimitedFuel(true)
-tanker:Start()
+rescuehelo=RESCUEHELO:New(UNIT:FindByName("RoughRider"), "RRD Rescue Helo") --create new rescue helicopter attacted to first param with miz template second param
+rescuehelo:SetHomeBase(AIRBASE:FindByName("TiconderogaR")) --set home base as boat in fleet
+rescuehelo:SetTakeoffAir() --set takeoff type
+rescuehelo:SetModex(610) --set modex
+rescuehelo:Start() --start
+
+
+tanker=RECOVERYTANKER:New(UNIT:FindByName("RoughRider"), "Arco RRD") --create new recovery tanker attatched to first param with miz template second param
+tanker:SetCallsign(CALLSIGN.Tanker.Arco, 1) --set callsign of tanker
+--tanker:SetTakeoffAir() --set takeoff type
+tanker:SetAltitude(7000) --set altitude in ft
+tanker:SetSpeed(310) --set speed in knots
+tanker:SetRadio(252) --set radio freq
+tanker:SetModex(701) --set modex
+tanker:SetTACAN(19, "ARC") --set tacan and identifier
+tanker:SetUnlimitedFuel(true) --unlimited fuel
+tanker:Start() --start
 
 function case111()
   TDR:TurnIntoWindStop()
