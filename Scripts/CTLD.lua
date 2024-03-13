@@ -46,42 +46,42 @@ CC_CTLD:UnitCapabilities("Hercules", true, true, 7, 64, 25, 19000)
 
 -- Creating Cargo Types
 
-   -- Troops
+-- Troops
 
-   CC_CTLD:AddTroopsCargo("Infantry Squad", {"IFS"}, CTLD_CARGO.Enum.TROOPS, 5, 80)
-   CC_CTLD:AddTroopsCargo("Infantry Platoon", {"IFP"}, CTLD_CARGO.Enum.TROOPS, 10, 80)
-   CC_CTLD:AddTroopsCargo("Mortar Squad", {"MFS"}, CTLD_CARGO.Enum.TROOPS, 3, 100)
-   CC_CTLD:AddTroopsCargo("Anti Air Squad", {"AAS"}, CTLD_CARGO.Enum.TROOPS, 5, 100)
-   CC_CTLD:AddTroopsCargo("Spec Ops Squad", {"SOS"}, CTLD_CARGO.Enum.TROOPS, 6, 33)
-   CC_CTLD:AddTroopsCargo("JTAC Squad", {"JTC"}, CTLD_CARGO.Enum.TROOPS, 4, 33)
-   CC_CTLD:AddTroopsCargo("VIP", {"VIP"}, CTLD_CARGO.Enum.TROOPS, 1, 25)
-   CC_CTLD:AddTroopsCargo("Engineers", {"ENG"}, CTLD_CARGO.Enum.TROOPS, 5, 35)
+CC_CTLD:AddTroopsCargo("Infantry Squad", {"IFS"}, CTLD_CARGO.Enum.TROOPS, 5, 80)
+CC_CTLD:AddTroopsCargo("Infantry Platoon", {"IFP"}, CTLD_CARGO.Enum.TROOPS, 10, 80)
+CC_CTLD:AddTroopsCargo("Mortar Squad", {"MFS"}, CTLD_CARGO.Enum.TROOPS, 3, 100)
+CC_CTLD:AddTroopsCargo("Anti Air Squad", {"AAS"}, CTLD_CARGO.Enum.TROOPS, 5, 100)
+CC_CTLD:AddTroopsCargo("Spec Ops Squad", {"SOS"}, CTLD_CARGO.Enum.TROOPS, 6, 80)
+CC_CTLD:AddTroopsCargo("JTAC Squad", {"JTC"}, CTLD_CARGO.Enum.TROOPS, 4, 72)
+CC_CTLD:AddTroopsCargo("VIP", {"VIP"}, CTLD_CARGO.Enum.TROOPS, 1, 68)
+CC_CTLD:AddTroopsCargo("Engineers", {"ENG"}, CTLD_CARGO.Enum.TROOPS, 5, 68)
 
-   -- Vehicles
+-- Vehicles
 
-   CC_CTLD:AddCratesCargo("M2A2 Bradley", {"M2A2Bradley"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
-   CC_CTLD:AddCratesCargo("Scout Humvee", {"ScoutHumvee"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
-   CC_CTLD:AddCratesCargo("Tow Humvee", {"TowHumvee"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
-   CC_CTLD:AddCratesCargo("IFV Lav 25", {"IFVLav25"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
-   CC_CTLD:AddCratesCargo("M109", {"M109"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
-   CC_CTLD:AddCratesCargo("MLRS M270", {"MLRSM270"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
-   CC_CTLD:AddCratesCargo("Hawk SAM Site", {"HawkSAMSite"}, CTLD_CARGO.Enum.VEHICLE, 4, 0, nil, "Vehicles")
-   CC_CTLD:AddCratesCargo("Avengers", {"Avengers"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
-   CC_CTLD:AddCratesCargo("Vulcan", {"Vulcan"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
-   CC_CTLD:AddCratesCargo("NASAM", {"NASAMSite"}, CTLD_CARGO.Enum.VEHICLE, 4, 0, nil, "Vehicles")
+CC_CTLD:AddCratesCargo("M2A2 Bradley", {"M2A2Bradley"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
+CC_CTLD:AddCratesCargo("Scout Humvee", {"ScoutHumvee"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
+CC_CTLD:AddCratesCargo("Tow Humvee", {"TowHumvee"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
+CC_CTLD:AddCratesCargo("IFV Lav 25", {"IFVLav25"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
+CC_CTLD:AddCratesCargo("M109", {"M109"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
+CC_CTLD:AddCratesCargo("MLRS M270", {"MLRSM270"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
+CC_CTLD:AddCratesCargo("Hawk SAM Site", {"HawkSAMSite"}, CTLD_CARGO.Enum.VEHICLE, 4, 0, nil, "Vehicles")
+CC_CTLD:AddCratesCargo("Avengers", {"Avengers"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
+CC_CTLD:AddCratesCargo("Vulcan", {"Vulcan"}, CTLD_CARGO.Enum.VEHICLE, 2, 0, nil, "Vehicles")
+CC_CTLD:AddCratesCargo("NASAM", {"NASAMSite"}, CTLD_CARGO.Enum.VEHICLE, 4, 0, nil, "Vehicles")
 
-   -- Structures
+-- Structures
 
-   CC_CTLD:AddCratesCargo("FARP", {"FARP Unit"}, CTLD_CARGO.Enum.FOB, 6, 0, nil, "Structures")
-   CC_CTLD:AddCratesCargo("Outpost", {"Outpost Unit"}, CTLD_CARGO.Enum.FOB, 4, 0, nil, "Structures")
+CC_CTLD:AddCratesCargo("FARP", {"FARP Unit"}, CTLD_CARGO.Enum.FOB, 6, 0, nil, "Structures")
+CC_CTLD:AddCratesCargo("Outpost", {"Outpost Unit"}, CTLD_CARGO.Enum.FOB, 4, 0, nil, "Structures")
 
 
-    -- Resupplies   
-   CC_CTLD:AddStaticsCargo("Ammo Crate", 0, nil, "Supplies")
-   CC_CTLD:AddStaticsCargo("Food/Medical Crate", 0, nil, "Supplies")
-   CC_CTLD:AddStaticsCargo("Fuel Crate", 0, nil, "Supplies")
-   CC_CTLD:AddStaticsCargo("Parts Crate", 0, nil, "Supplies")
-   CC_CTLD:AddStaticsCargo("Mail Crate", 0, nil, "Supplies")
+-- Resupplies   
+CC_CTLD:AddStaticsCargo("Ammo Crate", 0, nil, "Supplies")
+CC_CTLD:AddStaticsCargo("Food/Medical Crate", 0, nil, "Supplies")
+CC_CTLD:AddStaticsCargo("Fuel Crate", 0, nil, "Supplies")
+CC_CTLD:AddStaticsCargo("Parts Crate", 0, nil, "Supplies")
+CC_CTLD:AddStaticsCargo("Mail Crate", 0, nil, "Supplies")
 
 
 -- Load Zones
