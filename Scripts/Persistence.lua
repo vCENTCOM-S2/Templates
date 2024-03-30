@@ -1,13 +1,12 @@
---MUST BE LOADED BEFORE ANY OTHER PERSISTENT SCRIPTS AS IT CLEARS THE MAP. ALL NON-PERSISTENT GROUPS GET WIPED
---ROUTES ARE NOT SAVED, ONLY GROUND AND SHIPS ARE SAVED. FANCY WORK TO NOT INCLUDE BLUE CARRIER GROUP
 local saveinterval = 600 --seconds
 
-local savePath = "C:\\Users\\admin\\Saved Games\\DCS.Core\\Persistence\\Persistence.lua" --path and name for file to save
+local savePath = "C:\\Users\\admin\\Saved Games\\DCS.Core\\Persistence\\Persistence.lua"
 
 local excludeGroupPrefix = { --NOTE: any group with this in the name is excluded from persistence
   "RoughRider", --begin naval carrier
   "USS Tarawa", --end naval carrier
-  "Downed Pilot", --CSAR
+  "Downed Pilot", --begin CSAR
+  "Pilot", --end CSAR
   "IFS", --begin CTLD
   "IFP",
   "MFS",
@@ -25,45 +24,33 @@ local excludeGroupPrefix = { --NOTE: any group with this in the name is excluded
   "HawkSAMSite",
   "Avengers",
   "Vulcan",
-  "NASAMSite" --end CTLD
+  "NASAMSite", --end CTLD
+  "Spawnwable" --spawnable missions
 }
 
--- DO NOT TOUCH VVVVVVV
+local fixTheGroups = {}
 
-function FilterAssets(grp)
-  local include = true --setup default return. allowed until proven disallowed
-
-  for index, value in pairs(excludeGroupPrefix) do --iterate through excluded names
-    if string.find(grp:GetName(), value, 1, true) then --determine if group neame to be filtered matches excluded name
-      include = false --dont include if prefix is found in name
+function BackupIntegratedbasicSerialize(s)
+    if s == nil then
+      return "\"\""
+    else
+      if ((type(s) == 'number') or (type(s) == 'boolean') or (type(s) == 'function') or (type(s) == 'table') or (type(s) == 'userdata') ) then
+        return tostring(s)
+      elseif type(s) == 'string' then
+        return string.format('%q', s)
+      end
     end
-  end
-
-  return include --return true if included in set
 end
 
---made by grimes
-function IntegratedbasicSerialize(s)
-  if s == nil then
-    return "\"\""
-  else
-    if ((type(s) == 'number') or (type(s) == 'boolean') or (type(s) == 'function') or (type(s) == 'table') or (type(s) == 'userdata') ) then
-      return tostring(s)
-    elseif type(s) == 'string' then
-      return string.format('%q', s)
-    end
-  end
-end
-
---imported slmod.serializeWithCycles (Speed) made by grimes
-function IntegratedserializeWithCycles(name, value, saved)
+-- imported slmod.serializeWithCycles (Speed)
+function BackupIntegratedserializeWithCycles(name, value, saved)
   local basicSerialize = function (o)
     if type(o) == "number" then
       return tostring(o)
     elseif type(o) == "boolean" then
       return tostring(o)
     else -- assume it is a string
-      return IntegratedbasicSerialize(o)
+      return BackupIntegratedbasicSerialize(o)
     end
   end
 
@@ -82,7 +69,7 @@ function IntegratedserializeWithCycles(name, value, saved)
         table.insert(t_str, "{}\n")
         for k,v in pairs(value) do      -- save its fields
           local fieldname = string.format("%s[%s]", name, basicSerialize(k))
-          table.insert(t_str, IntegratedserializeWithCycles(fieldname, v, saved))
+          table.insert(t_str, BackupIntegratedserializeWithCycles(fieldname, v, saved))
         end
       end
     end
@@ -92,56 +79,73 @@ function IntegratedserializeWithCycles(name, value, saved)
   end
 end
 
---made by grimes
-function Writemission(data, file)
+function BackupWritemission(data, file)
   File = io.open(file, "w")
   File:write(data)
   File:close()
 end
 
-local groups = SET_GROUP:New():FilterCategoryGround():FilterCategoryShip():FilterActive(true):FilterFunction(FilterAssets):FilterOnce() --filter groups on map once
+function BackupFilterAssets(grp)
+    local include = true
 
-local f = io.open(savePath, "r") --open persistence file to check if exists
+    for index, value in pairs(excludeGroupPrefix) do
+      if string.find(grp:GetName(), value, 1, true) then
+        include = false --dont include if prefix is found in name
+      end
+    end
+
+    return include --return true if included in set
+end
+
+local groups = SET_GROUP:New():FilterCategoryGround():FilterCategoryShip():FilterActive(true):FilterFunction(FilterAssets):FilterOnce()
+
+local f = io.open(savePath, "r")
 
 --on load clean groups then reload state
 if (f~=nil) then
   --Found save file
   io.close(f) --close file to avoid issues
-
   groups:ForEachGroup(function (grp)
-    grp:Destroy() --clean the map of any groups persistence could save
+    grp:Destroy() --clean the map of any groups
   end)
 
-  dofile(savePath) --data is saved as lua file with lua code. run file to populate variable called "temp groups"
+  dofile(savePath) --load data
 
   for index, template in pairs(tempGroups) do
-    template.hidden = true --make units hidden on F10 incase they werent already
-    _DATABASE:Spawn(template) --iterate through all saved groups and spawn them through MOOSE database. this spawns them and registers them as valid in MOOSE internal database
+    template.hidden = true
+    _DATABASE:Spawn(template) --iterate through all saved groups and spawn them using MOOSE database
   end
 end
 
---on saveinterval
-function Save()
-  groups:FilterOnce() --filter groups to ensure latest dataset
+function BackupSave()
+  fixTheGroups = {}
+  _DATABASE:ForEachGroup(function (grp)
+      pcall(function ()
+          if ((grp:IsShip() or grp:IsGround()) and grp:IsActive()) and BackupFilterAssets(grp) then
+              table.insert(fixTheGroups, grp)
+          end
+      end)
+  end)
+
   tempGroups = {} --temporary array that will house saved data
 
-  groups:ForEachGroup(function (grp) --iterate through all groups filtered
-    if grp:IsAlive() then --save only alive groups
+  for index, grp in pairs(fixTheGroups) do
+      if grp:IsAlive() then
       local groupTemplate = grp:GetTemplate() --get group data
       groupTemplate.units = {} --remove all units from the group
 
-      for index, unit in pairs(grp:GetUnits()) do --iterate through all units in a group
-        if unit:IsAlive() then --save only alive units
-          table.insert(groupTemplate.units, unit:GetTemplate()) --add the unit template to the group template
-        end
+      for index, unit in pairs(grp:GetUnits()) do
+          if unit:IsAlive() then
+          table.insert(groupTemplate.units, unit:GetTemplate()) --iterate through all units in group and add alive units to the group data unit list
+          end
       end
 
       table.insert(tempGroups, groupTemplate) --add group to the save array
-    end
-  end)
+      end
+  end
 
-  NewMissionStr = IntegratedserializeWithCycles("tempGroups", tempGroups) --save the Table as a serialised type with key
-  Writemission(NewMissionStr, savePath) --write the file from the above to savePath and name
+  NewMissionStr = BackupIntegratedserializeWithCycles("tempGroups", tempGroups) --save the Table as a serialised type with key SaveUnits
+  BackupWritemission(NewMissionStr, savePath)--write the file from the above to SaveUnits.lua
 end
 
-TIMER:New(Save):Start(saveinterval, saveinterval) --setup timer to save every saveinterval seconds
+TIMER:New(BackupSave):Start(saveinterval, saveinterval) --save interval

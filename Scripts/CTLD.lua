@@ -108,9 +108,6 @@ CC_CTLD.dropcratesanywhere = true --allow crate sto be placed anywhere
 CC_CTLD.cratecountry = country.id.USA --set country of crates
 CC_CTLD.buildtime = 0 --time to build crates. used with CTLD ENGINEERING
 CC_CTLD.usesubcats = true --allow for subcategories in menus
-CC_CTLD.HercMinAngels = 155 --minumum herc drop height in meters
-CC_CTLD.HercMaxAngels = 3000 --maximum drop height in meters
-CC_CTLD.HercMaxSpeed = 77 --maximum drop speed in meters per second
 
 -- Debug
 CC_CTLD.movecratesbeforebuild = true --if in debug set to false. this allows you to build crates without having to pick them up and drop them off first
