@@ -19,14 +19,14 @@ CC_CSAR.ADFRadioPwr = 10000 --10kw power
 CC_CSAR.SkipFrequencies = {} --Frequencies that won't be assigned to downed pilots
 
 --persistence
-CC_CSAR.enableLoadSave = true --allow auto-saving and loading of files
+----CC_CSAR.enableLoadSave = true --allow auto-saving and loading of files
 CC_CSAR.saveinterval = 600 --save every 10 minutes
-CC_CSAR.filename = "csar.csv" --save filename
-CC_CSAR.filepath = "C:\\Users\\admin\\Saved Games\\DCS.Core\\Persistence" --save path
+--CC_CSAR.filename = "csar.csv" --save filename
+--CC_CSAR.filepath = "C:\\Users\\admin\\Saved Games\\DCS.Core\\Persistence" --save path
 --end persistence
 
 CC_CSAR:__Start(5)
-CC_CSAR:__Load(10) --load persistence after 10 seconds
+--CC_CSAR:__Load(10) --load persistence after 10 seconds
 
 
 
