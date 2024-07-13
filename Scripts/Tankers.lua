@@ -1,372 +1,128 @@
-Tankers_Version = "vCENTCOM V3.0.2.1"
-env.info("Ranges "..Tankers_Version.." updated 04/17/2023")
+Tankers_Version = "vCENTCOM V3.1.0.0"
+env.info("Tankers "..Tankers_Version.." updated 04/30/2024")
 
---Tanker Initial Vals
-local tankersActive = {}
-local clientTankerMenus = {}
-local clientMasterMenus = {}
+--Variables
+numTexaco = 4
+numShell = 4
+redhawkTanker = true
 
---Tanker Zones
-local Texaco1 = ZONE:FindByName("Texaco1Zone")
-local Texaco2 = ZONE:FindByName("Texaco2Zone")
-local Shell1 = ZONE:FindByName("Shell1Zone")
-local Shell2 = ZONE:FindByName("Shell2Zone")
-local AZ = ZONE:FindByName("AWACSZone")
+--Create tanker data structures
+TXOGroup = {}
+SHLGroup = {}
 
--- KC-135 squadrons
-local ARS909 = SQUADRON:New("KC-135 Template", 99, "Texaco1") --Ops.Squadron#SQUADRON
-ARS909:SetModex(100)
-ARS909:SetCallsign(CALLSIGN.Tanker.Texaco,1)
-ARS909:SetRadio(253.100)
-ARS909:SetSkill(AI.Skill.EXCELLENT)
-ARS909:AddMissionCapability({AUFTRAG.Type.TANKER}, 100)
-ARS909:AddTacanChannel(51)
-ARS909:SetTakeoffHot()
-ARS909:SetDespawnAfterHolding()
-ARS909:SetMissionRange(300)
+TXOSpeeds = {200, 220, 240, 260, 280, 300, 320, 340}
+SHLSpeeds = {200, 220, 240, 260, 280, 300, 320, 340}
 
-local ARS909A = SQUADRON:New("KC-135 Template", 99, "Texaco2") --Ops.Squadron#SQUADRON
-ARS909A:SetModex(200)
-ARS909A:SetCallsign(CALLSIGN.Tanker.Texaco,2)
-ARS909A:SetRadio(253.200)
-ARS909A:SetSkill(AI.Skill.EXCELLENT)
-ARS909A:AddMissionCapability({AUFTRAG.Type.TANKER}, 100)
-ARS909A:AddTacanChannel(52)
-ARS909A:SetTakeoffHot()
-ARS909A:SetDespawnAfterHolding()
-ARS909A:SetMissionRange(300)
+TXOAlt = {12000, 14000, 16000, 18000, 20000, 22000, 24000, 26000}
+SHLAlt = {12000, 14000, 16000, 18000, 20000, 22000, 24000, 26000}
 
--- KC-135MPRS squadrons
-local ARS909M = SQUADRON:New("KC-135MPRS Template", 99, "Shell1") --Ops.Squadron#SQUADRON
-ARS909M:SetModex(300)
-ARS909M:SetCallsign(CALLSIGN.Tanker.Shell,1)
-ARS909M:SetRadio(254.100)
-ARS909M:SetSkill(AI.Skill.EXCELLENT)
-ARS909M:AddMissionCapability({AUFTRAG.Type.TANKER}, 100)
-ARS909M:AddTacanChannel(61)
-ARS909M:SetTakeoffHot()
-ARS909M:SetDespawnAfterHolding()
-ARS909M:SetMissionRange(300)
+--Find Tankers
+for i = 1, numTexaco do
+	TXOGroup[i] = GROUP:FindByName("Texaco "..i)
+end
 
-local ARS909MA = SQUADRON:New("KC-130MPRS Template", 99, "Shell2") --Ops.Squadron#SQUADRON
-ARS909MA:SetModex(400)
-ARS909MA:SetCallsign(CALLSIGN.Tanker.Shell,2)
-ARS909MA:SetRadio(254.200)
-ARS909MA:SetSkill(AI.Skill.EXCELLENT)
-ARS909MA:AddMissionCapability({AUFTRAG.Type.TANKER}, 100)
-ARS909MA:AddTacanChannel(62)
-ARS909MA:SetTakeoffHot()
-ARS909MA:SetDespawnAfterHolding()
-ARS909MA:SetMissionRange(300)
+for i = 1, numShell do
+	SHLGroup[i] = GROUP:FindByName("Shell "..i)
+end
 
-local AWS909 = SQUADRON:New("E3", 99, "Overlord") --Ops.Squadron#SQUADRON
-AWS909:SetModex(100)
-AWS909:SetCallsign(CALLSIGN.AWACS.Overlord,1)
-AWS909:SetRadio(256.00)
-AWS909:SetSkill(AI.Skill.EXCELLENT)
-AWS909:AddMissionCapability({AUFTRAG.Type.AWACS}, 100)
-AWS909:SetTakeoffHot()
-AWS909:SetDespawnAfterHolding()
-AWS909:SetMissionRange(300)
+--Setup freqs/tacan
+for index, group in pairs(TXOGroup) do --shell 3
+	group:GetUnit(1):CommandSetCallsign(CALLSIGN.Tanker.Texaco, index)
+	group:GetUnit(1):CommandSetFrequency(253 + index * 0.1, radio.modulation.AM)
+	group:GetUnit(1):GetBeacon():ActivateTACAN(50 + index, "Y", "TX"..index, true)
+	group:GetUnit(1):CommandSetUnlimitedFuel(true)
+	group:CommandSetImmortal(true)
+	group:CommandSetInvisible(true)
+end
 
--- Airwings
-local ARW181=AIRWING:New("AD Warehouse", "18th Operations Group") --Ops.AirWing#AIRWING
-ARW181:SetAirbase(AIRBASE:FindByName("Ben-Gurion"))
+for index, group in pairs(SHLGroup) do
+	group:GetUnit(1):CommandSetCallsign(CALLSIGN.Tanker.Shell, index)
+	group:GetUnit(1):CommandSetFrequency(254 + index * 0.1, radio.modulation.AM)
+	group:GetUnit(1):GetBeacon():ActivateTACAN(60 + index, "Y", "SH"..index, true)
+	group:GetUnit(1):CommandSetUnlimitedFuel(true)
+	group:CommandSetImmortal(true)
+	group:CommandSetInvisible(true)
+end
 
-local ARW182=AIRWING:New("AD Warehouse-1", "18th Operations Group") --Ops.AirWing#AIRWING
-ARW182:SetAirbase(AIRBASE:FindByName("Ben-Gurion"))
-
--- Add a patrol point for tankers with boom.
-ARW181:AddPatrolPointTANKER(Texaco1, 18000, 350, 150, 30, Unit.RefuelingSystem.BOOM_AND_RECEPTACLE)
--- Add a patrol point for tankers with boom.
-ARW182:AddPatrolPointTANKER(Texaco2, 20000, 200, 000, 30, Unit.RefuelingSystem.BOOM_AND_RECEPTACLE)
--- Add a patrol point for tanker with probe.
-ARW181:AddPatrolPointTANKER(Shell1, 15000, 300, 270, 30, Unit.RefuelingSystem.PROBE_AND_DROGUE)
--- Add a patrol point for tanker with probe.
-ARW182:AddPatrolPointTANKER(Shell2, 18000, 300, 180, 30, Unit.RefuelingSystem.PROBE_AND_DROGUE)
--- Add a patrol point for awacs
-ARW181:AddPatrolPointAWACS(AZ, 35000, 350, 160, 40)
-
--- Set number of tankers constantly in the air.
-ARW181:SetNumberTankerBoom(1)
-ARW181:SetNumberTankerProbe(1)
-ARW181:SetNumberAWACS(1)
-
-ARW182:SetNumberTankerBoom(1)
-ARW182:SetNumberTankerProbe(1)
-
--- Add squadrons to airwing.
-ARW181:AddSquadron(ARS909)
-ARW182:AddSquadron(ARS909A)
-ARW181:AddSquadron(ARS909M)
-ARW182:AddSquadron(ARS909MA)
-ARW181:AddSquadron(AWS909)
-
--- Start airwing.
-ARW181:Start()
-ARW182:Start()
-
-----Define the client to have the menu
-local SetClientInit = SET_CLIENT:New():FilterCoalitions("blue"):FilterActive():FilterStart()
-local SetClientMaster = SET_CLIENT:New():FilterCoalitions("blue"):FilterActive():FilterStart()
+----Create menu on birth event
+TankerBirth = EVENTHANDLER:New()
+TankerBirth:HandleEvent(EVENTS.Birth)
 
 ----Menus for the client
-function CreateTankers(BlueMenuGroup, client1)
-	TXO1 = MENU_GROUP:New(BlueMenuGroup, tankersActive["TXO1"]:GetGroup():GetCallsign(), clientMasterMenus[client1:GetName()]["TXO"])
-	clientTankerMenus[client1:GetName()]["TXO1"] = TXO1
+function TankerBirth:OnEventBirth(TankerEventData)
+	env.info("The player id for this Tanker Birth event is: "..TankerEventData.IniDCSGroupName)
+	TankerBlueMenuGroup = GROUP:FindByName(TankerEventData.IniDCSGroupName)
 
-	TXO1SPD = MENU_GROUP:New(BlueMenuGroup, "Change Tanker Speed", TXO1)
-	TXO1SPD1 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "200 Knots", TXO1SPD, chgspd, tankersActive["TXO1"], 200, BlueMenuGroup)
-	TXO1SPD2 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "220 Knots", TXO1SPD, chgspd, tankersActive["TXO1"], 220, BlueMenuGroup)
-	TXO1SPD3 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "240 Knots", TXO1SPD, chgspd, tankersActive["TXO1"], 240, BlueMenuGroup)
-	TXO1SPD4 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "260 Knots", TXO1SPD, chgspd, tankersActive["TXO1"], 260, BlueMenuGroup)
-	TXO1SPD5 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "280 Knots", TXO1SPD, chgspd, tankersActive["TXO1"], 280, BlueMenuGroup)
-	TXO1SPD6 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "300 Knots", TXO1SPD, chgspd, tankersActive["TXO1"], 300, BlueMenuGroup)
-	TXO1SPD7 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "320 Knots", TXO1SPD, chgspd, tankersActive["TXO1"], 320, BlueMenuGroup)
-	TXO1SPD8 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "340 Knots", TXO1SPD, chgspd, tankersActive["TXO1"], 340, BlueMenuGroup)
+	TC = MENU_GROUP:New(TankerBlueMenuGroup, "Tanker Controls")
+	TXOM = MENU_GROUP:New(TankerBlueMenuGroup,"Texaco Tankers", TC)
+	SHLM = MENU_GROUP:New(TankerBlueMenuGroup,"Shell Tankers", TC)
 
-	TXO1ALT = MENU_GROUP:New(BlueMenuGroup, "Change Tanker Altitude", TXO1)
-	TXO1ALT1 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "10,000 ft", TXO1ALT, chgalt, tankersActive["TXO1"], 10000, BlueMenuGroup)
-	TXO1ALT2 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "12,000 ft", TXO1ALT, chgalt, tankersActive["TXO1"], 12000, BlueMenuGroup)
-	TXO1ALT3 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "14,000 ft", TXO1ALT, chgalt, tankersActive["TXO1"], 14000, BlueMenuGroup)
-	TXO1ALT4 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "16,000 ft", TXO1ALT, chgalt, tankersActive["TXO1"], 16000, BlueMenuGroup)
-	TXO1ALT5 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "20,000 ft", TXO1ALT, chgalt, tankersActive["TXO1"], 20000, BlueMenuGroup)
-	TXO1ALT6 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "22,000 ft", TXO1ALT, chgalt, tankersActive["TXO1"], 22000, BlueMenuGroup)
-	TXO1ALT7 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "24,000 ft", TXO1ALT, chgalt, tankersActive["TXO1"], 24000, BlueMenuGroup)
-	TXO1ALT8 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "26,000 ft", TXO1ALT, chgalt, tankersActive["TXO1"], 26000, BlueMenuGroup)
+	for index, group in pairs(TXOGroup) do
+		TXO = MENU_GROUP:New(TankerBlueMenuGroup, group:GetCallsign(), TXOM)
 
-	TXO1CUR = MENU_GROUP_COMMAND:New(BlueMenuGroup, "Get Tanker Info", TXO1, tankergrp, tankersActive["TXO1"], BlueMenuGroup)
+		TXOSPD = MENU_GROUP:New(TankerBlueMenuGroup, "Change Tanker Speed", TXO)
+		for i, speed in pairs(TXOSpeeds) do
+			TXOSPD1 = MENU_GROUP_COMMAND:New(TankerBlueMenuGroup, speed.." Knots", TXOSPD, chgspd, group, speed, TankerBlueMenuGroup)
+		end
 
+		TXOALT = MENU_GROUP:New(TankerBlueMenuGroup, "Change Tanker Altitude", TXO)
+		for i, alt in pairs(TXOAlt) do
+			TXOALT1 = MENU_GROUP_COMMAND:New(TankerBlueMenuGroup, alt.." ft", TXOALT, chgalt, group, alt, TankerBlueMenuGroup)
+		end
 
-	SHL1 = MENU_GROUP:New(BlueMenuGroup, tankersActive["SHL1"]:GetGroup():GetCallsign(), clientMasterMenus[client1:GetName()]["SHL"])
-	clientTankerMenus[client1:GetName()]["SHL1"] = SHL1
-
-	SHL1SPD = MENU_GROUP:New(BlueMenuGroup,"Change Tanker Speed", SHL1)
-	SHL1SPD1 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "200 Knots", SHL1SPD, chgspd, tankersActive["SHL1"], 200, BlueMenuGroup)
-	SHL1SPD2 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "220 Knots", SHL1SPD, chgspd, tankersActive["SHL1"], 220, BlueMenuGroup)
-	SHL1SPD3 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "240 Knots", SHL1SPD, chgspd, tankersActive["SHL1"], 240, BlueMenuGroup)
-	SHL1SPD4 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "260 Knots", SHL1SPD, chgspd, tankersActive["SHL1"], 260, BlueMenuGroup)
-	SHL1SPD5 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "280 Knots", SHL1SPD, chgspd, tankersActive["SHL1"], 280, BlueMenuGroup)
-	SHL1SPD6 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "300 Knots", SHL1SPD, chgspd, tankersActive["SHL1"], 300, BlueMenuGroup)
-	SHL1SPD7 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "320 Knots", SHL1SPD, chgspd, tankersActive["SHL1"], 320, BlueMenuGroup)
-	SHL1SPD8 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "340 Knots", SHL1SPD, chgspd, tankersActive["SHL1"], 340, BlueMenuGroup)
-
-	SHL1ALT = MENU_GROUP:New(BlueMenuGroup, "Change Tanker Altitude", SHL1)
-	SHL1ALT1 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "10,000 ft", SHL1ALT, chgalt, tankersActive["SHL1"], 10000, BlueMenuGroup)
-	SHL1ALT2 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "12,000 ft", SHL1ALT, chgalt, tankersActive["SHL1"], 12000, BlueMenuGroup)
-	SHL1ALT3 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "14,000 ft", SHL1ALT, chgalt, tankersActive["SHL1"], 14000, BlueMenuGroup)
-	SHL1ALT4 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "16,000 ft", SHL1ALT, chgalt, tankersActive["SHL1"], 16000, BlueMenuGroup)
-	SHL1ALT5 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "20,000 ft", SHL1ALT, chgalt, tankersActive["SHL1"], 20000, BlueMenuGroup)
-	SHL1ALT6 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "22,000 ft", SHL1ALT, chgalt, tankersActive["SHL1"], 22000, BlueMenuGroup)
-	SHL1ALT7 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "24,000 ft", SHL1ALT, chgalt, tankersActive["SHL1"], 24000, BlueMenuGroup)
-	SHL1ALT8 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "26,000 ft", SHL1ALT, chgalt, tankersActive["SHL1"], 26000, BlueMenuGroup)
-
-	SHL1CUR = MENU_GROUP_COMMAND:New(BlueMenuGroup, "Get Tanker Info", SHL1, tankergrp, tankersActive["SHL1"], BlueMenuGroup)
-
-
-	TXO2 = MENU_GROUP:New(BlueMenuGroup, tankersActive["TXO2"]:GetGroup():GetCallsign(), clientMasterMenus[client1:GetName()]["TXO"])
-	clientTankerMenus[client1:GetName()]["TXO2"] = TXO2
-
-	TXO2SPD = MENU_GROUP:New(BlueMenuGroup, "Change Tanker Speed", TXO2)
-	TXO2SPD1 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "200 Knots", TXO2SPD, chgspd, tankersActive["TXO2"], 200, BlueMenuGroup)
-	TXO2SPD2 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "220 Knots", TXO2SPD, chgspd, tankersActive["TXO2"], 220, BlueMenuGroup)
-	TXO2SPD3 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "240 Knots", TXO2SPD, chgspd, tankersActive["TXO2"], 240, BlueMenuGroup)
-	TXO2SPD4 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "260 Knots", TXO2SPD, chgspd, tankersActive["TXO2"], 260, BlueMenuGroup)
-	TXO2SPD5 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "280 Knots", TXO2SPD, chgspd, tankersActive["TXO2"], 280, BlueMenuGroup)
-	TXO2SPD6 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "300 Knots", TXO2SPD, chgspd, tankersActive["TXO2"], 300, BlueMenuGroup)
-	TXO2SPD7 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "320 Knots", TXO2SPD, chgspd, tankersActive["TXO2"], 320, BlueMenuGroup)
-	TXO2SPD8 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "340 Knots", TXO2SPD, chgspd, tankersActive["TXO2"], 340, BlueMenuGroup)
-
-	TXO2ALT = MENU_GROUP:New(BlueMenuGroup, "Change Tanker Altitude", TXO2)
-	TXO2ALT1 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "10,000 ft", TXO2ALT, chgalt, tankersActive["TXO2"], 10000, BlueMenuGroup)
-	TXO2ALT2 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "12,000 ft", TXO2ALT, chgalt, tankersActive["TXO2"], 12000, BlueMenuGroup)
-	TXO2ALT3 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "14,000 ft", TXO2ALT, chgalt, tankersActive["TXO2"], 14000, BlueMenuGroup)
-	TXO2ALT4 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "16,000 ft", TXO2ALT, chgalt, tankersActive["TXO2"], 16000, BlueMenuGroup)
-	TXO2ALT5 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "20,000 ft", TXO2ALT, chgalt, tankersActive["TXO2"], 20000, BlueMenuGroup)
-	TXO2ALT6 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "22,000 ft", TXO2ALT, chgalt, tankersActive["TXO2"], 22000, BlueMenuGroup)
-	TXO2ALT7 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "24,000 ft", TXO2ALT, chgalt, tankersActive["TXO2"], 24000, BlueMenuGroup)
-	TXO2ALT8 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "26,000 ft", TXO2ALT, chgalt, tankersActive["TXO2"], 26000, BlueMenuGroup)
-
-	TXO2CUR = MENU_GROUP_COMMAND:New(BlueMenuGroup, "Get Tanker Info", TXO2, tankergrp, tankersActive["TXO2"], BlueMenuGroup)
-
-
-	SHL2 = MENU_GROUP:New(BlueMenuGroup, tankersActive["SHL2"]:GetGroup():GetCallsign(), clientMasterMenus[client1:GetName()]["SHL"])
-	clientTankerMenus[client1:GetName()]["SHL2"] = SHL2
-
-	SHL2SPD = MENU_GROUP:New(BlueMenuGroup,"Change Tanker Speed", SHL2)
-	SHL2SPD1 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "200 Knots", SHL2SPD, chgspd, tankersActive["SHL2"], 200, BlueMenuGroup)
-	SHL2SPD2 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "220 Knots", SHL2SPD, chgspd, tankersActive["SHL2"], 220, BlueMenuGroup)
-	SHL2SPD3 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "240 Knots", SHL2SPD, chgspd, tankersActive["SHL2"], 240, BlueMenuGroup)
-	SHL2SPD4 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "260 Knots", SHL2SPD, chgspd, tankersActive["SHL2"], 260, BlueMenuGroup)
-	SHL2SPD5 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "280 Knots", SHL2SPD, chgspd, tankersActive["SHL2"], 280, BlueMenuGroup)
-	SHL2SPD6 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "300 Knots", SHL2SPD, chgspd, tankersActive["SHL2"], 300, BlueMenuGroup)
-	SHL2SPD7 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "320 Knots", SHL2SPD, chgspd, tankersActive["SHL2"], 320, BlueMenuGroup)
-	SHL2SPD8 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "340 Knots", SHL2SPD, chgspd, tankersActive["SHL2"], 340, BlueMenuGroup)
-
-	SHL2ALT = MENU_GROUP:New(BlueMenuGroup, "Change Tanker Altitude", SHL2)
-	SHL2ALT1 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "10,000 ft", SHL2ALT, chgalt, tankersActive["SHL2"], 10000, BlueMenuGroup)
-	SHL2ALT2 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "12,000 ft", SHL2ALT, chgalt, tankersActive["SHL2"], 12000, BlueMenuGroup)
-	SHL2ALT3 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "14,000 ft", SHL2ALT, chgalt, tankersActive["SHL2"], 14000, BlueMenuGroup)
-	SHL2ALT4 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "16,000 ft", SHL2ALT, chgalt, tankersActive["SHL2"], 16000, BlueMenuGroup)
-	SHL2ALT5 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "20,000 ft", SHL2ALT, chgalt, tankersActive["SHL2"], 20000, BlueMenuGroup)
-	SHL2ALT6 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "22,000 ft", SHL2ALT, chgalt, tankersActive["SHL2"], 22000, BlueMenuGroup)
-	SHL2ALT7 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "24,000 ft", SHL2ALT, chgalt, tankersActive["SHL2"], 24000, BlueMenuGroup)
-	SHL2ALT8 = MENU_GROUP_COMMAND:New(BlueMenuGroup, "26,000 ft", SHL2ALT, chgalt, tankersActive["SHL2"], 26000, BlueMenuGroup)
-
-	SHL2CUR = MENU_GROUP_COMMAND:New(BlueMenuGroup, "Get Tanker Info", SHL2, tankergrp, tankersActive["SHL2"], BlueMenuGroup)
-end
-
-----Menus for the client
-function InitTankerMenu()
-SetClientInit:ForEachClient(
-function(client1)
-	if (client1 ~= nil) and (client1:IsAlive()) then
-		local group1 = client1:GetGroup()
-		BlueMenuGroup = group1
-
-		clientTankerMenus[client1:GetName()] = {}
-		clientMasterMenus[client1:GetName()] = {}
-
-		TC = MENU_GROUP:New(BlueMenuGroup, "Tanker Controls")
-		TXOM = MENU_GROUP:New(BlueMenuGroup,"Texaco Tankers", TC)
-		SHLM = MENU_GROUP:New(BlueMenuGroup,"Shell Tankers", TC)
-
-		clientMasterMenus[client1:GetName()]["TXO"] = TXOM
-		clientMasterMenus[client1:GetName()]["SHL"] = SHLM
-
-		pcall(CreateTankers, BlueMenuGroup, client1)
-
-		SetClientInit:Remove(client1:GetName(), true)
+		TXOCUR = MENU_GROUP_COMMAND:New(TankerBlueMenuGroup, "Get Tanker Info", TXO, tankergrp, group, TankerBlueMenuGroup)
 	end
-	end)
-	timer.scheduleFunction(InitTankerMenu, nil,timer.getTime() + 1)
-end
 
-function UpdateTankerMenu(Tanker)
-SetClientMaster:ForEachClient(
-function(client1)
-	if (client1 ~= nil) and (client1:IsAlive()) then
-		local group1 = client1:GetGroup()
-		BlueMenuGroup = group1
+	for index, group in pairs(SHLGroup) do
+		SHL = MENU_GROUP:New(TankerBlueMenuGroup, group:GetCallsign(), SHLM)
 
-		pcall(function()
-			clientTankerMenus[client1:GetName()][Tanker]:Remove()
-		end)
+		SHLSPD = MENU_GROUP:New(TankerBlueMenuGroup, "Change Tanker Speed", SHL)
+		for i, speed in pairs(SHLSpeeds) do
+			SHLSPD1 = MENU_GROUP_COMMAND:New(TankerBlueMenuGroup, speed.." Knots", SHLSPD, chgspd, group, speed, TankerBlueMenuGroup)
+		end
 
-		pcall(CreateTankers, BlueMenuGroup, client1)
+		SHLALT = MENU_GROUP:New(TankerBlueMenuGroup, "Change Tanker Altitude", SHL)
+		for i, alt in pairs(SHLAlt) do
+			SHLALT1 = MENU_GROUP_COMMAND:New(TankerBlueMenuGroup, alt.." ft", SHLALT, chgalt, group, alt, TankerBlueMenuGroup)
+		end
+
+		SHLCUR = MENU_GROUP_COMMAND:New(TankerBlueMenuGroup, "Get Tanker Info", SHL, tankergrp, group, TankerBlueMenuGroup)
 	end
-	end)
-end
 
-InitTankerMenu()
+	if redhawkTanker then
+		RedhawkTanker = MENU_GROUP_COMMAND:New(TankerBlueMenuGroup, "Spawn Redhawk Tanker 1HR", TC, spawnRhk)
+	end
+end
 
 --Change Tanker Altitude Based on User Input
-function chgalt(tgroup, altitude, BlueMenuGroup)
-	local cmission = tgroup:GetMissionCurrent()
-	tgroup:SetAltitude(altitude, true)
+function chgalt(tgroup, altitude, TankerBlueMenuGroup)
+	tgroup:SetAltitude(altitude / 3.281, true)
 	altmsg = "Tanker changing altitude to ".. altitude.. "FT" 
 	MessagePlayer = MESSAGE:New(altmsg, 12, nil)
-	MessagePlayer:ToGroup(BlueMenuGroup)
+	MessagePlayer:ToGroup(TankerBlueMenuGroup)
 end
 
 --Change Tanker Speed Based on User Input
-function chgspd(tgroup, speed, BlueMenuGroup)
-	local cmission = tgroup:GetMissionCurrent()
-	tgroup:SetSpeed(speed, true, true)
-	spdmsg = "Tanker changing speed to ".. speed.. " Knots" 
-	MessagePlayer = MESSAGE:New( spdmsg, 12, nil )
-	MessagePlayer:ToGroup(BlueMenuGroup)
+function chgspd(tgroup, speed, TankerBlueMenuGroup)
+	altitude = tgroup:GetAltitude() * 3.281
+	tgroup:SetSpeed(UTILS.KnotsToMps(UTILS.KnotsToAltKIAS(speed, altitude)), true)
+	spdmsg = "Tanker changing speed to ".. speed.. " Knots"
+	MessagePlayer = MESSAGE:New(spdmsg, 12, nil)
+	MessagePlayer:ToGroup(TankerBlueMenuGroup)
 end
 
 --Tanker status message function
-function tankergrp(tgroup, BlueMenuGroup)
-	local tanker = tgroup:GetGroup()
-	local callsign = tanker:GetCallsign()
-	local unitname = tanker:GetFirstUnitAlive()
-	local misalt = tgroup:GetCruiseAltitude()
-	local rfuel = math.floor(tgroup:GetFuelMin()+0.5)
-	TankrPos = tanker:GetCoordinate()
-	TankrAlt = tanker:GetAltitude()  -- Return altitude (m) of COORDINATE
-	TankrSpd = math.floor(unitname:GetVelocityKNOTS())	-- Return velocity (m/s) of COORDINATE
+function tankergrp(tgroup, TankerBlueMenuGroup)
+	callsign = tgroup:GetCallsign()
+	rfuel = math.floor(tgroup:GetFuelMin() * 100)
+	TankrAlt = tgroup:GetAltitude()  -- Return altitude (m) of COORDINATE
+	TankrSpd = math.floor(tgroup:GetVelocityKNOTS())	-- Return velocity (KNOTS) of COORDINATE
 	AltFt = math.floor(TankrAlt * 3.281)
 	TankerMsg = "\n".. "Tanker: ".. callsign.. "\n".. "Ground Speed: ".. TankrSpd.. " Knots".. "\n".. "Current Altitude: ".. AltFt.. " FT".. "\n".. "Fuel Remaining: ".. rfuel.. "%".. "\n"
 	MessagePlayer = MESSAGE:New(TankerMsg, 12, nil)
-	MessagePlayer:ToGroup(BlueMenuGroup)
+	MessagePlayer:ToGroup(TankerBlueMenuGroup)
 end
 
---- Function called each time a flight group goes on a mission. Can be used to fine tune.
-function ARW181:OnAfterFlightOnMission(From, Event, To, Flightgroup, Mission)
-	local flightgroup=Flightgroup --Ops.FlightGroup#FLIGHTGROUP
-	local tanker = flightgroup:GetGroup() -- Wrapper.Group#GROUP
-	local tankername = tanker:GetName()
-
-	if string.find(tankername, "Texaco", 1, true) then
-	  tanker:GetUnit(1):CommandSetCallsign(CALLSIGN.Tanker.Texaco,1)
-	  tanker:GetUnit(1):CommandSetFrequency(253.100,radio.modulation.AM)
-	  tanker:GetUnit(1):CommandSetUnlimitedFuel(true)
-	  flightgroup:SwitchTACAN(51,"TX1",nil,"Y")
-	  flightgroup:SetDefaultImmortal(true)
-	  flightgroup:SetDefaultInvisible(true)
-	  flightgroup:SwitchImmortal(true)
-	  flightgroup:SwitchInvisible(true)
-	  flightgroup:SetFuelLowThreshold(10)
-	  tankersActive["TXO1"] = flightgroup
-	  UpdateTankerMenu("TXO1")
-	elseif string.find(tankername, "Shell", 1, true) then
-	  tanker:GetUnit(1):CommandSetCallsign(CALLSIGN.Tanker.Shell,1)
-	  tanker:GetUnit(1):CommandSetFrequency(254.100,radio.modulation.AM)
-	  tanker:GetUnit(1):CommandSetUnlimitedFuel(true)
-	  flightgroup:SwitchTACAN(61,"SH1",nil,"Y")
-	  flightgroup:SetDefaultImmortal(true)
-	  flightgroup:SetDefaultInvisible(true)
-	  flightgroup:SwitchImmortal(true)
-	  flightgroup:SwitchInvisible(true)
-	  flightgroup:SetFuelLowThreshold(10)
-	  tankersActive["SHL1"] = flightgroup
-	  UpdateTankerMenu("SHL1")
-	else
-	  tanker:GetUnit(1):CommandSetCallsign(CALLSIGN.AWACS.Overlord,1)
-	  tanker:GetUnit(1):CommandSetFrequency(256.00,radio.modulation.AM)
-	  tanker:GetUnit(1):CommandSetUnlimitedFuel(true)
-	  flightgroup:SetDefaultEPLRS(true)
-	  flightgroup:SetDefaultEmission(true)
-	  flightgroup:SetDefaultImmortal(true)
-	  flightgroup:SetDefaultInvisible(true)
-	  flightgroup:SwitchImmortal(true)
-	  flightgroup:SwitchInvisible(true)
-	  flightgroup:SetFuelLowThreshold(10)
-	end
-end
-
-function ARW182:OnAfterFlightOnMission(From, Event, To, Flightgroup, Mission)
-	local flightgroup=Flightgroup --Ops.FlightGroup#FLIGHTGROUP
-	local tanker = flightgroup:GetGroup() -- Wrapper.Group#GROUP
-	local tankername = tanker:GetName()
-
-	if string.find(tankername, "Texaco", 1, true) then
-	  tanker:GetUnit(1):CommandSetCallsign(CALLSIGN.Tanker.Texaco,2)
-	  tanker:GetUnit(1):CommandSetFrequency(253.200,radio.modulation.AM)
-	  tanker:GetUnit(1):CommandSetUnlimitedFuel(true)
-	  flightgroup:SwitchTACAN(52,"TX2",nil,"Y")
-	  flightgroup:SetDefaultImmortal(true)
-	  flightgroup:SetDefaultInvisible(true)
-	  flightgroup:SwitchImmortal(true)
-	  flightgroup:SwitchInvisible(true)
-	  flightgroup:SetFuelLowThreshold(10)
-	  tankersActive["TXO2"] = flightgroup
-	  UpdateTankerMenu("TXO2")
-	else
-	  tanker:GetUnit(1):CommandSetCallsign(CALLSIGN.Tanker.Shell,2)
-	  tanker:GetUnit(1):CommandSetFrequency(254.200,radio.modulation.AM)
-	  tanker:GetUnit(1):CommandSetUnlimitedFuel(true)
-	  flightgroup:SwitchTACAN(62,"SH2",nil,"Y")
-	  flightgroup:SetDefaultImmortal(true)
-	  flightgroup:SetDefaultInvisible(true)
-	  flightgroup:SwitchImmortal(true)
-	  flightgroup:SwitchInvisible(true)
-	  flightgroup:SetFuelLowThreshold(10)
-	  tankersActive["SHL2"] = flightgroup
-	  UpdateTankerMenu("SHL2")
-	end
-	UpdateTankerMenu()
+function spawnRhk()
+	SPAWN:New("Helo Tanker"):InitCallSign(CALLSIGN.Tanker.Arco, "Arco", 2, 1):Spawn():Destroy(false, 3600)
 end
