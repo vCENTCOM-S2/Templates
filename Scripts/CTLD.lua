@@ -31,7 +31,7 @@ autolase:SetMaxLasingTargets(1) -- Lase only 1 target at once
 
 -- Starting CTLD
 
-local CC_CTLD = CTLD:New(coalition.side.BLUE, {"Redhawk", "Warrior", "Wolfpack"}, "82nd CAB") --helicopter CTLD
+local CC_CTLD = CTLD:New(coalition.side.BLUE, {"Mustang", "Flipper", "Warrior", "Wolfpack"}, "82nd CAB") --helicopter CTLD
 
 local herccargo = CTLD_HERCULES:New("blue", "Raider", CC_CTLD) --c130 CTLD and connect to helicopter ctld
 
@@ -40,6 +40,7 @@ env.info("CTLD Has been Sarted") --log message
 --Defining Unit Capabilities
 --unit type, can carry crates, can carry troops, max crates, max trrops, length in meters, max cargo weight in kgs
 CC_CTLD:UnitCapabilities("UH-60L", true, true, 2, 14, 20, 3500)
+CC_CTLD:SetUnitCapabilities("CH-47Fbl1", true, true, 4, 33, 20, 7000)
 CC_CTLD:UnitCapabilities("AH-64D_BLK_II", false, false, 0, 0, 20, 200)
 CC_CTLD:UnitCapabilities("Hercules", true, true, 7, 64, 25, 19000)
 
@@ -226,8 +227,27 @@ function BuildAFARP(Coordinate)
 
   CC_CTLD:AddCTLDZone("FARP "..FName, CTLD.CargoZoneType.LOAD, SMOKECOLOR.Blue, true, true) --create ctld load zone
   CC_CTLD:ActivateZone("FARP "..FName, CTLD.CargoZoneType.LOAD) --activate logistics zone
-  local m  = MESSAGE:New(string.format("FARP %s in operation!", FName), 15, "CTLD"):ToBlue() --send message that farp is complete
 
+  storage1 = STORAGE:New("FARP "..FName.. " 1")
+  storage2 = STORAGE:New("FARP "..FName.. " 2")
+
+  storage1:SetLiquid(STORAGE.Liquid.DIESEL, 1000) -- kgs to tons
+  storage2:SetLiquid(STORAGE.Liquid.DIESEL, 1000) -- kgs to tons
+  storage1:SetLiquid(STORAGE.Liquid.GASOLINE, 1000)
+  storage2:SetLiquid(STORAGE.Liquid.GASOLINE, 1000)
+  storage1:SetLiquid(STORAGE.Liquid.JETFUEL, 1000)
+  storage2:SetLiquid(STORAGE.Liquid.JETFUEL, 1000)
+  storage1:SetLiquid(STORAGE.Liquid.MW50, 1000)
+  storage2:SetLiquid(STORAGE.Liquid.MW50, 1000)
+
+  for cat,nitem in pairs(ENUMS.Storage.weapons) do
+    for name,item in pairs(nitem) do
+      storage1:SetItem(item, 500)
+      storage2:SetItem(item, 500)
+    end
+  end
+
+  MESSAGE:New(string.format("FARP %s in operation!", FName), 15, "CTLD"):ToBlue() --send message that farp is complete
 end
 
 function BuildAnOutpost(Coordinate, Heading)

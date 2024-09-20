@@ -2,8 +2,8 @@ Tankers_Version = "vCENTCOM V3.1.0.0"
 env.info("Tankers "..Tankers_Version.." updated 04/30/2024")
 
 --Variables
-numTexaco = 4
-numShell = 4
+numTexaco = 5
+numShell = 5
 redhawkTanker = true
 
 --Create tanker data structures
@@ -50,6 +50,10 @@ TankerBirth:HandleEvent(EVENTS.Birth)
 
 ----Menus for the client
 function TankerBirth:OnEventBirth(TankerEventData)
+	if (not GROUP:FindByName(TankerEventData.IniDCSGroupName):IsPlayer()) then
+        return
+    end
+
 	env.info("The player id for this Tanker Birth event is: "..TankerEventData.IniDCSGroupName)
 	TankerBlueMenuGroup = GROUP:FindByName(TankerEventData.IniDCSGroupName)
 
