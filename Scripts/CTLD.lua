@@ -51,6 +51,7 @@ CC_CTLD:UnitCapabilities("Hercules", true, true, 7, 64, 25, 19000)
 --displayed name, template(s) from miz, enumeration type, number of troops in template, weight per troop
 CC_CTLD:AddTroopsCargo("Infantry Squad", {"IFS"}, CTLD_CARGO.Enum.TROOPS, 5, 80)
 CC_CTLD:AddTroopsCargo("Infantry Platoon", {"IFP"}, CTLD_CARGO.Enum.TROOPS, 10, 80)
+CC_CTLD:AddTroopsCargo("Infantry Platoon Large", {"IPL"}, CTLD_CARGO.Enum.TROOPS, 30, 80)
 CC_CTLD:AddTroopsCargo("Mortar Squad", {"MFS"}, CTLD_CARGO.Enum.TROOPS, 3, 100)
 CC_CTLD:AddTroopsCargo("Anti Air Squad", {"AAS"}, CTLD_CARGO.Enum.TROOPS, 5, 100)
 CC_CTLD:AddTroopsCargo("Spec Ops Squad", {"SOS"}, CTLD_CARGO.Enum.TROOPS, 6, 80)
