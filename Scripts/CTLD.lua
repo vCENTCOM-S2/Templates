@@ -33,8 +33,6 @@ autolase:SetMaxLasingTargets(1) -- Lase only 1 target at once
 
 local CC_CTLD = CTLD:New(coalition.side.BLUE, {"Mustang", "Flipper", "Warrior", "Wolfpack"}, "82nd CAB") --helicopter CTLD
 
-local herccargo = CTLD_HERCULES:New("blue", "Raider", CC_CTLD) --c130 CTLD and connect to helicopter ctld
-
 env.info("CTLD Has been Sarted") --log message
 
 --Defining Unit Capabilities
@@ -42,7 +40,7 @@ env.info("CTLD Has been Sarted") --log message
 CC_CTLD:UnitCapabilities("UH-60L", true, true, 2, 14, 20, 3500)
 CC_CTLD:SetUnitCapabilities("CH-47Fbl1", true, true, 4, 33, 20, 7000)
 CC_CTLD:UnitCapabilities("AH-64D_BLK_II", false, false, 0, 0, 20, 200)
-CC_CTLD:UnitCapabilities("Hercules", true, true, 7, 64, 25, 19000)
+CC_CTLD:SetUnitCapabilities("UH-1H", true, true, 1, 10, 15, 700)
 
 
 --Creating Cargo Types

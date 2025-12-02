@@ -44,18 +44,12 @@ for index, group in pairs(SHLGroup) do
 	group:CommandSetInvisible(true)
 end
 
-----Create menu on birth event
-TankerBirth = EVENTHANDLER:New()
-TankerBirth:HandleEvent(EVENTS.Birth)
-
 ----Menus for the client
-function TankerBirth:OnEventBirth(TankerEventData)
-	if (not GROUP:FindByName(TankerEventData.IniDCSGroupName):IsPlayer()) then
-        return
-    end
+TankerGeneration = EVENTHANDLER:New()
+TankerGeneration:HandleEvent(EVENTS.PlayerEnterUnit)
 
-	env.info("The player id for this Tanker Birth event is: "..TankerEventData.IniDCSGroupName)
-	TankerBlueMenuGroup = GROUP:FindByName(TankerEventData.IniDCSGroupName)
+function TankerGeneration:OnEventPlayerEnterUnit(TankerEventData)
+    env.info("The player id for this Tanker Generation event is: "..TankerEventData.IniDCSGroupName)
 
 	TC = MENU_GROUP:New(TankerBlueMenuGroup, "Tanker Controls")
 	TXOM = MENU_GROUP:New(TankerBlueMenuGroup,"Texaco Tankers", TC)

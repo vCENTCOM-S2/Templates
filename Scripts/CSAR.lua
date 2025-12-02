@@ -9,7 +9,7 @@ _SETTINGS:SetImperial()
 
 local CC_CSAR = CSAR:New(coalition.side.BLUE,"Downed Pilot","Luftrettung")
 CC_CSAR.useprefix = true  --Use the Prefixed defined below, Requires Unit have the Prefix defined below 
-CC_CSAR.csarPrefix = { "Redhawk", "Warrior", "Wolfpack"}
+CC_CSAR.csarPrefix = {"Mustang", "Flipper", "Warrior", "Wolfpack", "Saber"}
 CC_CSAR.loadDistance = 75 --configure distance for pilot to get in helicopter in meters.
 CC_CSAR.extractDistance = 500 --Distance the Downed pilot will run to the rescue helicopter
 CC_CSAR.loadtimemax = 135 --Seconds
