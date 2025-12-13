@@ -9,7 +9,7 @@ _SETTINGS:SetImperial()
 
 local CC_CSAR = CSAR:New(coalition.side.BLUE,"Downed Pilot","Luftrettung")
 CC_CSAR.useprefix = true  --Use the Prefixed defined below, Requires Unit have the Prefix defined below 
-CC_CSAR.csarPrefix = {"Mustang", "Flipper", "Warrior", "Wolfpack", "Saber"}
+--CC_CSAR.csarPrefix = {"Mustang", "Flipper", "Warrior", "Wolfpack", "Saber"}
 CC_CSAR.loadDistance = 75 --configure distance for pilot to get in helicopter in meters.
 CC_CSAR.extractDistance = 500 --Distance the Downed pilot will run to the rescue helicopter
 CC_CSAR.loadtimemax = 135 --Seconds
@@ -20,7 +20,7 @@ CC_CSAR.SkipFrequencies = {} --Frequencies that won't be assigned to downed pilo
 
 --persistence
 ----CC_CSAR.enableLoadSave = true --allow auto-saving and loading of files
-CC_CSAR.saveinterval = 600 --save every 10 minutes
+--CC_CSAR.saveinterval = 600 --save every 10 minutes
 --CC_CSAR.filename = "csar.csv" --save filename
 --CC_CSAR.filepath = "C:\\Users\\admin\\Saved Games\\DCS.Core\\Persistence" --save path
 --end persistence
@@ -73,8 +73,8 @@ function CC_CSAR:_AddMedevacMenuItem()
           local _rootMenu4 = MENU_GROUP_COMMAND:New(_group, "Request Smoke", _rootPath, self._Reqsmoke, self, _unitName)
 
           --create spawning menus for training. comment for JOs
-		      local _rootMenu5 = MENU_GROUP:New(_group, "CSAR Spawning", _rootPath) -- main menu
-		      local _spawnMenu1 = MENU_GROUP_COMMAND:New(_group, "YOUR BUTTON NAME ex: Spawn CSAR BM", _rootMenu5, Spawn_CSAR_EXAMPLE_FUNC, CC_CSAR, _unitName) -- spawn location
+		      --local _rootMenu5 = MENU_GROUP:New(_group, "CSAR Spawning", _rootPath) -- main menu
+		      --local _spawnMenu1 = MENU_GROUP_COMMAND:New(_group, "YOUR BUTTON NAME ex: Spawn CSAR BM", _rootMenu5, Spawn_CSAR_EXAMPLE_FUNC, CC_CSAR, _unitName) -- spawn location
 		      :Refresh()
         end
       end
