@@ -46,10 +46,11 @@ end
 
 ----Menus for the client
 TankerGeneration = EVENTHANDLER:New()
-TankerGeneration:HandleEvent(EVENTS.PlayerEnterUnit)
+TankerGeneration:HandleEvent(EVENTS.Birth)
 
-function TankerGeneration:OnEventPlayerEnterUnit(TankerEventData)
+function TankerGeneration:OnEventBirth(TankerEventData)
     env.info("The player id for this Tanker Generation event is: "..TankerEventData.IniDCSGroupName)
+	TankerBlueMenuGroup = GROUP:FindByName(TankerEventData.IniDCSGroupName)
 
 	TC = MENU_GROUP:New(TankerBlueMenuGroup, "Tanker Controls")
 	TXOM = MENU_GROUP:New(TankerBlueMenuGroup,"Texaco Tankers", TC)

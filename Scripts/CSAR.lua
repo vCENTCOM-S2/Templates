@@ -8,15 +8,17 @@ _SETTINGS:SetImperial()
 
 
 local CC_CSAR = CSAR:New(coalition.side.BLUE,"Downed Pilot","Luftrettung")
-CC_CSAR.useprefix = true  --Use the Prefixed defined below, Requires Unit have the Prefix defined below 
---CC_CSAR.csarPrefix = {"Mustang", "Flipper", "Warrior", "Wolfpack", "Saber"}
+CC_CSAR.useprefix = true  --use the Prefixed defined below, Requires Unit have the Prefix defined below 
+CC_CSAR.csarPrefix = {"Mustang", "Flipper", "Warrior", "Wolfpack", "Saber"}
 CC_CSAR.loadDistance = 75 --configure distance for pilot to get in helicopter in meters.
-CC_CSAR.extractDistance = 500 --Distance the Downed pilot will run to the rescue helicopter
-CC_CSAR.loadtimemax = 135 --Seconds
+CC_CSAR.extractDistance = 500 --distance the Downed pilot will run to the rescue helicopter
+CC_CSAR.loadtimemax = 135 --seconds
 CC_CSAR.coordtype = 2 --MGRS
 CC_CSAR.pilotRuntoExtractPoint = true
 CC_CSAR.ADFRadioPwr = 10000 --10kw power
-CC_CSAR.SkipFrequencies = {} --Frequencies that won't be assigned to downed pilots
+CC_CSAR.SkipFrequencies = {} --frequencies that won't be assigned to downed pilots
+CC_CSAR.enableForAI = true --allow ai aircraft to spawn csar
+CC_CSAR.csarUsePara = true --wait till guy lands then trigger csar at that location
 
 --persistence
 ----CC_CSAR.enableLoadSave = true --allow auto-saving and loading of files
