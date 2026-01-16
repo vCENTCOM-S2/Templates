@@ -28,7 +28,7 @@ if GROUP:FindByName("RoughRider") then
 
   tanker = RECOVERYTANKER:New(UNIT:FindByName("RoughRider"), "Arco RRD")
   tanker:SetCallsign(CALLSIGN.Tanker.Arco, 1)
-  --tanker:SetTakeoffAir()
+  tanker:SetTakeoffAir()
   tanker:SetAltitude(7000)
   tanker:SetSpeed(310)
   tanker:SetRadio(252)
