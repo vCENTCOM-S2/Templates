@@ -19,23 +19,27 @@ CarrierMenu = MENU_COALITION:New(coalition.side.BLUE, "Carrier Menus" )
 if GROUP:FindByName("RoughRider") then
   RRD = NAVYGROUP:New("RoughRider")
 
-  rescuehelo=RESCUEHELO:New(UNIT:FindByName("RoughRider"), "RRD Rescue Helo")
-  rescuehelo:SetHomeBase(AIRBASE:FindByName("TiconderogaR"))
-  rescuehelo:SetTakeoffAir()
-  rescuehelo:SetModex(610)
-  rescuehelo:Start()
+  if GROUP:FindByName("RRD Rescue Helo") then
+    rescuehelo=RESCUEHELO:New(UNIT:FindByName("RoughRider"), "RRD Rescue Helo")
+    rescuehelo:SetHomeBase(AIRBASE:FindByName("TiconderogaR"))
+    rescuehelo:SetTakeoffAir()
+    rescuehelo:SetModex(610)
+    rescuehelo:Start()
+  end
 
-
-  tanker = RECOVERYTANKER:New(UNIT:FindByName("RoughRider"), "Arco RRD")
-  tanker:SetCallsign(CALLSIGN.Tanker.Arco, 1)
-  tanker:SetTakeoffAir()
-  tanker:SetAltitude(7000)
-  tanker:SetSpeed(310)
-  tanker:SetRadio(252)
-  tanker:SetModex(701)
-  tanker:SetTACAN(19, "ARC")
-  tanker:SetUnlimitedFuel(true)
-  tanker:Start()
+  if GROUP:FindByName("Arco RRD") then
+    tanker = RECOVERYTANKER:New(UNIT:FindByName("RoughRider"), "Arco RRD")
+    tanker:SetCallsign(CALLSIGN.Tanker.Arco, 1)
+    --tanker:SetTakeoffAir()
+    tanker:SetAltitude(7000)
+    tanker:SetSpeed(310)
+    tanker:SetRadio(252)
+    tanker:SetModex(701)
+    tanker:SetTACAN(19, "ARC")
+    tanker:SetUnlimitedFuel(true)
+    tanker:SetTakeoffAir()
+    tanker:Start()
+  end
 
   RoughRiderMenu = MENU_COALITION:New(coalition.side.BLUE, "USS Rough Rider" , CarrierMenu)
   RoughRiderStop = MENU_COALITION_COMMAND:New(coalition.side.BLUE,"Stop Recovery and return to base course", RoughRiderMenu, ResumeCourse, RRD)
